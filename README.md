@@ -155,14 +155,6 @@ The app reads everything from environment variables, so the same image runs loca
 └── .github/workflows/          test, build-push and deploy workflows (+ act configs)
 ```
 
-## Notes and lessons learned
-
-- **The image is built once and configured at runtime.** It contains no settings or secrets. Only the environment variables change between local, Compose and AWS.
-- **"Running" isn't "ready."** Postgres accepts connections a few seconds after its container starts. A `pg_isready` healthcheck with `depends_on: condition: service_healthy` (and `docker compose up --wait`) fixed early connection failures.
-- **OIDC subject format.** The first automated deploy failed with `Not authorized to perform sts:AssumeRoleWithWebIdentity` even though the trust policy looked right. Decoding the token's claims in the workflow showed GitHub's subject includes immutable owner and repository IDs (`repo:owner@<id>/repo@<id>:ref:refs/heads/main`), which also protects against a deleted repo's name being reused. Updating the trust policy to match fixed it.
-- **Count metrics need the Sum statistic.** A metric filter publishes 1 per match and 0 otherwise, so alarming on Average can hide real events.
-- **Percentiles over averages for latency.** p95 shows what slower users experience; an average lets a few slow requests hide behind many fast ones.
-
 ## License
 
 [MIT](LICENSE)
